@@ -1,47 +1,63 @@
 package com.xyzstore.immortal_airlines.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
-/**
- * CORE ENTITY: User
- *
- * This entity represents a registered customer in the system, primarily used for authentication.
- * It holds credentials (hashed password) and role information.
- */
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
 @Entity
-@Table(name = "app_user") // Renamed to app_user to avoid conflict with potential reserved keywords
-public class User {
+@Table(name = "app_user")
+@EntityListeners(AuditingEntityListener.class) // Optional: If you use Spring Data Auditing
+public class AppUser {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String email; // Used as the unique login username
+    private String email;
 
     @Column(nullable = false)
-    private String password; // Will store the BCrypt hashed password
+    private String password;
 
-    @Column(nullable = false)
-    private String role; // e.g., "USER", "ADMIN"
+    // --- Many-to-Many Relationship Setup ---
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "app_user_roles",
+            joinColumns = @JoinColumn(name = "app_user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<Role> roles = new HashSet<>();
+    // --------------------------------------
+
+    // --- Auditing Fields (Crucial) ---
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PreUpdate // Ensures 'updatedAt' is set before any update occurs
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+    // ---------------------------------
+
 
     // --- Constructors ---
 
-    public User() {
+    public AppUser() {
     }
 
-    public User(String email, String password, String role) {
+    public AppUser(String email, String password, Set<Role> roles) {
         this.email = email;
         this.password = password;
-        this.role = role;
+        this.roles = roles;
     }
 
-    // --- Getters and Setters (Standard for JPA) ---
+    // --- Getters and Setters ---
 
     public Long getId() {
         return id;
@@ -63,11 +79,21 @@ public class User {
         this.password = password;
     }
 
-    public String getRole() {
-        return role;
+    public Set<Role> getRoles() {
+        return roles;
     }
 
-    public void setRole(String role) {
-        this.role = role;
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
     }
+
+    // --- Getters for Auditing Fields ---
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+    // -----------------------------------
 }
