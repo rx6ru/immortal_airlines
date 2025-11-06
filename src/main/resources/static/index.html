@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immortal Airlines - Monospace Luxe</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Inter (General UI) and IBM Plex Mono (Data) -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Variables and Global Styling adhering to Monospace Luxe */
+        :root {
+            --color-primary: #007AFF; /* Deep Electric Blue */
+            --color-background: #F8F8F8; /* Near White */
+            --color-text-dark: #444444; /* Dark Charcoal */
+            --color-text-light: #DDDDDD; /* Soft Border Gray */
+            --font-mono: 'IBM Plex Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--color-background);
+            font-family: var(--font-sans);
+            color: var(--color-text-dark);
+            min-height: 100vh;
+        }
+
+        .font-mono-data {
+            font-family: var(--font-mono);
+            letter-spacing: 0.02em; /* Enhanced Monospace Spacing */
+            font-weight: 400;
+        }
+
+        /* Subtle Shadow for Floating Cards (Premium Look) */
+        .card-shadow {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .card-shadow:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Minimalist Underline Input Style */
+        .input-luxe {
+            border: none;
+            border-bottom: 2px solid var(--color-text-light);
+            background-color: transparent;
+            transition: border-bottom-color 0.2s ease;
+            padding: 10px 0;
+            font-family: var(--font-sans);
+        }
+        .input-luxe:focus {
+            outline: none;
+            border-bottom-color: var(--color-primary);
+        }
+
+        /* Pill-shaped Primary Button with Hover Lift */
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 50px;
+            padding: 12px 28px;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: #0057E7; /* Slightly darker blue */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 122, 255, 0.3);
+        }
+
+        /* Utility for displaying success/error messages */
+        #message-box {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-family: var(--font-sans);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .msg-success { background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; }
+        .msg-error { background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div id="message-box"></div>
+
+    <!-- MAIN CONTAINER - Centered and Fluid -->
+    <div class="max-w-6xl mx-auto py-4">
+
+        <!-- HEADER & NAVIGATION -->
+        <header class="flex justify-between items-center pb-8 border-b border-gray-200 mb-8">
+            <h1 class="text-3xl font-extrabold font-sans text-gray-800 tracking-wider">IMMORTAL AIRLINES</h1>
+            <nav class="space-x-4">
+                <button onclick="switchView('search')" class="font-medium text-gray-800 hover:text-blue-600 transition">Search</button>
+                <button onclick="switchView('status')" class="font-medium text-gray-800 hover:text-blue-600 transition">Status</button>
+                <button id="auth-button" onclick="switchView('login')" class="btn-primary text-sm tracking-wider">Login</button>
+            </nav>
+        </header>
+
+        <!-- SEARCH VIEW -->
+        <div id="search-view" class="view-panel space-y-8">
+            <h2 class="text-2xl font-bold font-sans">Find Your Executive Class Flight</h2>
+
+            <!-- Search Form - Floating Card -->
+            <div class="bg-white p-6 sm:p-10 rounded-xl card-shadow">
+                <form id="flight-search-form" onsubmit="handleSearch(event)" class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    
+                    <div>
+                        <label for="origin" class="block text-xs uppercase text-gray-500 mb-2 font-medium font-mono-data">Origin (JFK)</label>
+                        <input type="text" id="origin" name="origin" required placeholder="Airport Code" class="input-luxe w-full font-mono-data" maxlength="3">
+                    </div>
+                    
+                    <div>
+                        <label for="destination" class="block text-xs uppercase text-gray-500 mb-2 font-medium font-mono-data">Destination (LAX)</label>
+                        <input type="text" id="destination" name="destination" required placeholder="Airport Code" class="input-luxe w-full font-mono-data" maxlength="3">
+                    </div>
+                    
+                    <div>
+                        <label for="departureDate" class="block text-xs uppercase text-gray-500 mb-2 font-medium font-mono-data">Departure Date</label>
+                        <input type="date" id="departureDate" name="departureDate" required class="input-luxe w-full font-mono-data">
+                    </div>
+                    
+                    <div class="flex items-end pt-4 md:pt-0">
+                        <button type="submit" class="btn-primary w-full text-lg tracking-wider">
+                            SEARCH
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Flight Results Grid (The Data Grid) -->
+            <div class="pt-4">
+                <h3 class="text-xl font-bold font-sans mb-4" id="results-heading" style="display:none;">Available Flights</h3>
+                <div id="flight-results" class="space-y-4">
+                    <!-- Results will be injected here -->
+                    <div id="loading-indicator" class="hidden text-center text-gray-500 font-mono-data p-8">Searching for routes...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LOGIN VIEW -->
+        <div id="login-view" class="view-panel hidden">
+            <div class="max-w-md mx-auto bg-white p-10 rounded-xl card-shadow">
+                <h2 class="text-2xl font-bold font-sans mb-6 text-center">Executive Login</h2>
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-6">
+                    <div>
+                        <label for="login-email" class="block text-sm uppercase text-gray-500 mb-2 font-medium font-mono-data">Email</label>
+                        <input type="email" id="login-email" required placeholder="user@immortal.com" class="input-luxe w-full font-mono-data">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm uppercase text-gray-500 mb-2 font-medium font-mono-data">Password</label>
+                        <input type="password" id="login-password" required placeholder="********" class="input-luxe w-full font-mono-data">
+                    </div>
+                    <button type="submit" class="btn-primary w-full text-lg tracking-wider">
+                        LOGIN
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STATUS VIEW -->
+        <div id="status-view" class="view-panel hidden">
+             <div class="max-w-md mx-auto bg-white p-10 rounded-xl card-shadow space-y-6">
+                <h2 class="text-2xl font-bold font-sans mb-6 text-center">Track Flight Status</h2>
+                <form id="status-form" onsubmit="handleStatusCheck(event)">
+                    <div>
+                        <label for="status-flight-id" class="block text-sm uppercase text-gray-500 mb-2 font-medium font-mono-data">Flight ID (AA101)</label>
+                        <input type="text" id="status-flight-id" required placeholder="e.g., 1" class="input-luxe w-full font-mono-data">
+                    </div>
+                    <button type="submit" class="btn-primary w-full text-lg tracking-wider mt-6">
+                        CHECK STATUS
+                    </button>
+                </form>
+                <div id="status-results" class="mt-4 pt-4 border-t border-gray-100 hidden">
+                    <!-- Status results will be injected here -->
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // Global Constants
+        const API_BASE_URL = 'http://localhost:8080/api/v1';
+        const MAX_RETRIES = 5;
+        const INITIAL_DELAY = 1000;
+        
+        let authToken = localStorage.getItem('authToken') || null;
+
+        // --- UI & STATE MANAGEMENT ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAuthButton();
+            // Set today's date as default for convenience
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('departureDate').value = today;
+        });
+
+        function updateAuthButton() {
+            const authButton = document.getElementById('auth-button');
+            if (authToken) {
+                authButton.textContent = 'Dashboard';
+                authButton.onclick = () => showMessage('Not implemented', 'This would lead to the User Dashboard endpoint.');
+            } else {
+                authButton.textContent = 'Login';
+                authButton.onclick = () => switchView('login');
+            }
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            document.getElementById(`${viewName}-view`).classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top on view change
+        }
+
+        function showMessage(message, type = 'success', duration = 3000) {
+            const box = document.getElementById('message-box');
+            box.textContent = message;
+            box.className = ''; // Reset classes
+            box.classList.add('transition', type === 'success' ? 'msg-success' : 'msg-error');
+            box.style.opacity = '1';
+
+            setTimeout(() => {
+                box.style.opacity = '0';
+            }, duration);
+        }
+
+        // --- API HELPERS (with Exponential Backoff) ---
+
+        async function fetchWithBackoff(url, options = {}, retries = 0) {
+            try {
+                const response = await fetch(url, options);
+
+                if (response.status === 429 && retries < MAX_RETRIES) {
+                    const delay = INITIAL_DELAY * (2 ** retries) + Math.random() * 500;
+                    console.warn(`Rate limit exceeded. Retrying in ${delay.toFixed(0)}ms...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithBackoff(url, options, retries + 1);
+                }
+                
+                if (!response.ok) {
+                    const errorBody = await response.json().catch(() => ({ message: response.statusText }));
+                    throw new Error(errorBody.message || `HTTP error! Status: ${response.status}`);
+                }
+
+                return response.json();
+
+            } catch (error) {
+                if (retries < MAX_RETRIES) {
+                    const delay = INITIAL_DELAY * (2 ** retries) + Math.random() * 500;
+                    console.error(`Fetch error: ${error.message}. Retrying in ${delay.toFixed(0)}ms...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithBackoff(url, options, retries + 1);
+                }
+                throw new Error(`Failed to fetch ${url} after ${MAX_RETRIES} attempts: ${error.message}`);
+            }
+        }
+
+        // --- DATA FORMATTERS ---
+
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            const time = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            return {
+                date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                time: time
+            };
+        }
+
+        function formatDuration(minutes) {
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            return `${h}h ${m}m`;
+        }
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
+        }
+
+        // --- FEATURE LOGIC ---
+
+        async function handleSearch(event) {
+            event.preventDefault();
+            const form = event.target;
+            const origin = form.origin.value.toUpperCase();
+            const destination = form.destination.value.toUpperCase();
+            const departureDate = form.departureDate.value;
+
+            const resultsContainer = document.getElementById('flight-results');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const resultsHeading = document.getElementById('results-heading');
+            
+            resultsContainer.innerHTML = '';
+            loadingIndicator.classList.remove('hidden');
+            resultsHeading.style.display = 'none';
+
+            try {
+                const url = `${API_BASE_URL}/flights/search?origin=${origin}&destination=${destination}&departureDate=${departureDate}`;
+                
+                // Set a sensible default size/sort for the MVP
+                const urlWithParams = `${url}&size=10&sortBy=basePrice&sortDirection=ASC`;
+                
+                const data = await fetchWithBackoff(urlWithParams, { method: 'GET' });
+                
+                loadingIndicator.classList.add('hidden');
+                
+                if (data.content && data.content.length > 0) {
+                    renderFlights(data.content);
+                    resultsHeading.style.display = 'block';
+                    showMessage(`Found ${data.totalElements} flights.`, 'success');
+                } else {
+                    resultsContainer.innerHTML = `<div class="p-8 text-center text-gray-500 font-mono-data bg-white rounded-xl card-shadow">No flights found matching criteria. Try different dates or routes.</div>`;
+                    showMessage('No flights found.', 'error');
+                }
+
+            } catch (error) {
+                console.error("Search Error:", error);
+                loadingIndicator.classList.add('hidden');
+                resultsContainer.innerHTML = `<div class="p-8 text-center text-red-700 font-mono-data bg-white rounded-xl card-shadow">Error connecting to the API: ${error.message}</div>`;
+                showMessage('Connection error.', 'error');
+            }
+        }
+
+        function renderFlights(flights) {
+            const container = document.getElementById('flight-results');
+            container.innerHTML = flights.map(flight => {
+                const dep = formatDateTime(flight.departureTime);
+                const arr = formatDateTime(flight.arrivalTime);
+                const price = formatPrice(flight.basePrice);
+                const duration = formatDuration(flight.duration);
+
+                return `
+                    <div class="bg-white p-6 sm:p-8 rounded-xl card-shadow flex flex-col lg:flex-row justify-between items-center space-y-4 lg:space-y-0 lg:space-x-8 hover:border-l-4 hover:border-blue-500 transition-all duration-200">
+                        
+                        <!-- Flight Details Grid (The Monospace Data) -->
+                        <div class="flex flex-col sm:flex-row flex-grow w-full lg:w-auto text-center sm:text-left space-y-4 sm:space-y-0 sm:space-x-12">
+                            
+                            <!-- Times -->
+                            <div class="flex items-center space-x-4">
+                                <div>
+                                    <p class="text-3xl font-mono-data text-gray-800">${dep.time}</p>
+                                    <p class="text-xs uppercase text-gray-500">${flight.origin}</p>
+                                </div>
+                                <div class="text-gray-400 font-mono-data text-sm">
+                                    <span class="text-lg">→</span>
+                                </div>
+                                <div>
+                                    <p class="text-3xl font-mono-data text-gray-800">${arr.time}</p>
+                                    <p class="text-xs uppercase text-gray-500">${flight.destination}</p>
+                                </div>
+                            </div>
+
+                            <!-- Duration & Flight Number -->
+                            <div class="border-t sm:border-t-0 sm:border-l border-gray-100 pl-0 sm:pl-8 pt-4 sm:pt-0 flex flex-col justify-center items-center sm:items-start">
+                                <p class="text-sm font-mono-data text-gray-600 tracking-wider">${duration}</p>
+                                <p class="text-xs uppercase text-gray-500 mt-1">${flight.flightNumber}</p>
+                                <p class="text-xs uppercase text-gray-500">${flight.airline}</p>
+                            </div>
+                        </div>
+
+                        <!-- Price & CTA (Executive Button) -->
+                        <div class="flex-shrink-0">
+                            <button onclick="showMessage('Booking not implemented for flight ${flight.flightNumber}', 'error', 5000)" class="btn-primary flex flex-col items-center justify-center min-w-[150px]">
+                                <span class="price-data font-mono-data text-2xl">${price}</span>
+                                <span class="cta-label text-xs uppercase font-sans font-medium opacity-90 mt-[-2px]">BOOK NOW</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            // In a real app, you would fetch the token from: POST /auth/login
+            const loginUrl = 'http://localhost:8080/auth/login';
+
+            try {
+                const response = await fetchWithBackoff(loginUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                // Assuming a successful response contains the token
+                authToken = response.token;
+                localStorage.setItem('authToken', authToken);
+                showMessage(`Welcome, ${response.firstName}! Token stored.`, 'success');
+                switchView('search'); // Go back to search after login
+                updateAuthButton();
+
+            } catch (error) {
+                console.error("Login Error:", error);
+                showMessage('Login Failed. Check credentials.', 'error');
+            }
+        }
+        
+        async function handleStatusCheck(event) {
+            event.preventDefault();
+            const flightId = document.getElementById('status-flight-id').value;
+            const statusResults = document.getElementById('status-results');
+            
+            statusResults.innerHTML = `<p class="text-center text-gray-500 font-mono-data">Checking status for ID ${flightId}...</p>`;
+            statusResults.classList.remove('hidden');
+
+            const statusUrl = `${API_BASE_URL}/flights/status/${flightId}`;
+
+            try {
+                const statusData = await fetchWithBackoff(statusUrl, { method: 'GET' });
+
+                let gateInfo = statusData.gate ? `<p>Gate: <span class="font-bold">${statusData.gate}</span> (Terminal ${statusData.terminal || 'N/A'})</p>` : `<p>Gate: <span class="font-bold">Not Yet Assigned</span></p>`;
+                
+                let delayInfo = statusData.delayMinutes > 0 
+                    ? `<p class="text-red-600">Delayed by ${statusData.delayMinutes} min (${statusData.delayReason || 'Operational'})</p>`
+                    : `<p class="text-green-600">Scheduled</p>`;
+
+                statusResults.innerHTML = `
+                    <div class="space-y-4 font-mono-data text-sm">
+                        <p class="text-xl font-bold font-sans text-gray-800">${statusData.flightNumber} Status</p>
+                        <div class="grid grid-cols-2 gap-2 text-gray-700">
+                            ${delayInfo}
+                            <p>Status: <span class="font-bold text-lg text-blue-700">${statusData.statusDisplayName}</span></p>
+                            <p>Departure: ${formatDateTime(statusData.scheduledDeparture).time} (${statusData.origin})</p>
+                            <p>Arrival: ${formatDateTime(statusData.scheduledArrival).time} (${statusData.destination})</p>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100">
+                            ${gateInfo}
+                            <p class="text-xs text-gray-500">Last Updated: ${formatDateTime(statusData.lastUpdated).time}</p>
+                        </div>
+                    </div>
+                `;
+                showMessage(`Status for ${statusData.flightNumber} updated.`, 'success');
+
+            } catch (error) {
+                console.error("Status Check Error:", error);
+                statusResults.innerHTML = `<p class="text-center text-red-700 font-mono-data">Error: ${error.message}. Please check Flight ID.</p>`;
+                showMessage('Status check failed.', 'error');
+            }
+        }
+
+    </script>
+</body>
+</html>

@@ -83,6 +83,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/reservations/**").hasRole("USER")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/reservations/**").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/reservations/**").hasRole("USER")
+                        .requestMatchers("/", "/login", "/register", "/profile", "/bookings").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/static/**", "/styles.css", "/app.js").permitAll()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
