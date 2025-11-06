@@ -5,10 +5,12 @@ import com.xyzstore.immortal_airlines.repository.RoleRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import java.util.List;
 
 @Configuration
+@Order(value = 1)
 public class DataInitializer {
 
     // CommandLineRunner runs immediately after the Spring context is initialized

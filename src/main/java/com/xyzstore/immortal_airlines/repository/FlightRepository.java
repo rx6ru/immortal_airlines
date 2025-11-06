@@ -17,6 +17,10 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
 
     Page<Flight> findByOriginAndDestinationAndDepartureTimeBetween(String origin, String destination, java.time.LocalDateTime startOfDay, java.time.LocalDateTime endOfDay, Pageable pageable);
 
+    List<Flight> findByOriginAndDepartureTimeBetween(String origin, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
+
+    Page<Flight> findByDepartureTimeBetween(java.time.LocalDateTime startTime, java.time.LocalDateTime endTime, Pageable pageable);
+
     // This one looks correct:
     Flight findByFlightNumber(String flightNumber);
 }

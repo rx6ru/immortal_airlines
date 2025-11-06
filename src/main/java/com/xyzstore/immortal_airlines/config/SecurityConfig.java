@@ -79,6 +79,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/flights/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/flights/search/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/reservations/**").hasRole("USER")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/reservations/**").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/reservations/**").hasRole("USER")

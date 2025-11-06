@@ -3,6 +3,7 @@ package com.xyzstore.immortal_airlines.model;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.Duration;
 
 @Entity
 @Table(name = "flight")
@@ -26,6 +27,20 @@ public class Flight {
 
     private String gate;
     private String terminal;
+    
+    // Enhanced attributes inspired by Google Flights API
+    private String airline;
+    private String airlineLogo;
+    private String aircraft;
+    private String aircraftType;
+    private int stops;
+    private BigDecimal carbonEmissions;
+    private int carryOnBags;
+    private Integer checkedBags;
+    private boolean selfTransfer;
+    private Duration flightDuration;
+    private String departureAirportName;
+    private String arrivalAirportName;
 
 
     public Flight() {}
@@ -138,5 +153,102 @@ public class Flight {
 
     public void setTerminal(String terminal) {
         this.terminal = terminal;
+    }
+
+    // Getters and setters for enhanced attributes
+    public String getAirline() {
+        return airline;
+    }
+
+    public void setAirline(String airline) {
+        this.airline = airline;
+    }
+
+    public String getAirlineLogo() {
+        return airlineLogo;
+    }
+
+    public void setAirlineLogo(String airlineLogo) {
+        this.airlineLogo = airlineLogo;
+    }
+
+    public String getAircraft() {
+        return aircraft;
+    }
+
+    public void setAircraft(String aircraft) {
+        this.aircraft = aircraft;
+    }
+
+    public String getAircraftType() {
+        return aircraftType;
+    }
+
+    public void setAircraftType(String aircraftType) {
+        this.aircraftType = aircraftType;
+    }
+
+    public int getStops() {
+        return stops;
+    }
+
+    public void setStops(int stops) {
+        this.stops = stops;
+    }
+
+    public BigDecimal getCarbonEmissions() {
+        return carbonEmissions;
+    }
+
+    public void setCarbonEmissions(BigDecimal carbonEmissions) {
+        this.carbonEmissions = carbonEmissions;
+    }
+
+    public int getCarryOnBags() {
+        return carryOnBags;
+    }
+
+    public void setCarryOnBags(int carryOnBags) {
+        this.carryOnBags = carryOnBags;
+    }
+
+    public Integer getCheckedBags() {
+        return checkedBags;
+    }
+
+    public void setCheckedBags(Integer checkedBags) {
+        this.checkedBags = checkedBags;
+    }
+
+    public boolean isSelfTransfer() {
+        return selfTransfer;
+    }
+
+    public void setSelfTransfer(boolean selfTransfer) {
+        this.selfTransfer = selfTransfer;
+    }
+
+    public Duration getFlightDuration() {
+        return flightDuration;
+    }
+
+    public void setFlightDuration(Duration flightDuration) {
+        this.flightDuration = flightDuration;
+    }
+
+    public String getDepartureAirportName() {
+        return departureAirportName;
+    }
+
+    public void setDepartureAirportName(String departureAirportName) {
+        this.departureAirportName = departureAirportName;
+    }
+
+    public String getArrivalAirportName() {
+        return arrivalAirportName;
+    }
+
+    public void setArrivalAirportName(String arrivalAirportName) {
+        this.arrivalAirportName = arrivalAirportName;
     }
 }
